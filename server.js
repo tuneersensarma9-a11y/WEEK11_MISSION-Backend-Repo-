@@ -1,9 +1,13 @@
+require("dotenv").config();
+
 const express = require("express");
 const mongoose = require("mongoose");
-require("dotenv").config();
+const cors = require("cors");
+const Post = require("./models/Post");
 
 const app = express();
 
+app.use(cors());
 app.use(express.json());
 
 mongoose
@@ -11,13 +15,29 @@ mongoose
   .then(() => console.log("MongoDB Connected"))
   .catch((err) => console.log(err));
 
-
-app.get("/", (req, res) => {
-  res.send("Server Running");
+// GET all posts
+app.get("/posts", async (req, res) => {
+  try {
+    const posts = await Post.find();
+    res.json(posts);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
 });
 
-const PORT = process.env.PORT || 5000;
+// CREATE post
+app.post("/posts", async (req, res) => {
+  try {
+    const newPost = new Post(req.body);
 
-app.listen(PORT, () => {
-  console.log(`Server running on port ${PORT}`);
+    const savedPost = await newPost.save();
+
+    res.status(201).json(savedPost);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+});
+
+app.listen(5000, () => {
+  console.log("Server running on port 5000");
 });
